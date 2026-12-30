@@ -1,0 +1,40 @@
+name: KBOT-CICD
+on:
+  push:
+    branches: [develop]
+permissions:
+  contents: write
+  packages: write
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.22" }
+      - run: make test
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push image
+        run: |
+          echo "VERSION=v1.0.0-$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+          make image push REPOSITORY=${GITHUB_REPOSITORY,,} VERSION=v1.0.0-$(git rev-parse --short HEAD)
+  cd:
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Update helm chart tag
+        run: |
+          VERSION=v1.0.0-$(git rev-parse --short HEAD)
+          sed -i "s|^  tag: .*|  tag: \"$VERSION\"|" helm/values.yaml
+          sed -i "s|^appVersion: .*|appVersion: \"$VERSION\"|" helm/Chart.yaml
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git commit -am "update version $VERSION" || true
+          git push

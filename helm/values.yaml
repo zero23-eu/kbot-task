@@ -7,11 +7,13 @@ replicaCount: 1
 
 # This sets the container image more information can be found here: https://kubernetes.io/docs/concepts/containers/images/
 image:
-  repository: ghcr.io/zero23-eu
+  registry: "ghcr.io"
+  repository: "zero23-eu/kbot-task"
   # This sets the pull policy for images.
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  tag: v1.0.0
+  tag: "v1.0.0"
+  os: linux
   arch: amd64
 
 secret:
