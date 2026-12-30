@@ -12,7 +12,7 @@ image:
   # This sets the pull policy for images.
   pullPolicy: IfNotPresent
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "v1.0.0-5d74dc1"
+  tag: "v1.0.0-8e6ee7c"
   os: linux
   arch: amd64
 
